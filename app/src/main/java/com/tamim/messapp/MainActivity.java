@@ -28,7 +28,7 @@ public class MainActivity extends Activity {
         super.onCreate(b);
 
         web = new WebView(this);
-        web.setBackgroundColor(0xFF0B1424);
+        web.setBackgroundColor(0xFF0B1424); // অ্যাপের ব্যাকগ্রাউন্ড কালার
         setContentView(web);
 
         WebSettings s = web.getSettings();
@@ -37,10 +37,18 @@ public class MainActivity extends Activity {
         s.setMediaPlaybackRequiresUserGesture(false); 
         s.setUseWideViewPort(true);
         s.setLoadWithOverviewMode(true);
+        
+        // 🔥 নতুন: অ্যাপ দ্রুত লোড হওয়ার জন্য ক্যাশ এবং পারফরম্যান্স সেটিংস
+        s.setCacheMode(WebSettings.LOAD_DEFAULT);
+        s.setDatabaseEnabled(true);
+        if (Build.VERSION.SDK_INT >= 19) {
+            web.setLayerType(WebView.LAYER_TYPE_HARDWARE, null); 
+        }
 
         web.setWebChromeClient(new WebChromeClient());
         web.setWebViewClient(new WebViewClient()); 
 
+        // 🔥 এখানে তোমার ওয়েবসাইটের লিংক
         web.loadUrl("https://mess-app.mdtamimapps.workers.dev/");
 
         createNotificationChannel();
@@ -52,10 +60,10 @@ public class MainActivity extends Activity {
             }
         }
 
-        checkAppUpdate(); // 🔥 অ্যাপ ওপেন হলেই আপডেট চেক করবে
+        checkAppUpdate(); // অ্যাপ ওপেন হলেই আপডেট চেক করবে
     }
 
-    // 🔥 আপডেট চেক করার ফাংশন
+    // আপডেট চেক করার ফাংশন
     private void checkAppUpdate() {
         new Thread(() -> {
             try {
@@ -81,7 +89,7 @@ public class MainActivity extends Activity {
         }).start();
     }
 
-    // 🔥 পপ-আপ ডায়ালগ
+    // পপ-আপ ডায়ালগ
     private void showUpdateDialog(String newVersion, String downloadUrl) {
         new AlertDialog.Builder(this)
             .setTitle("নতুন আপডেট এসেছে!")
@@ -110,7 +118,7 @@ public class MainActivity extends Activity {
         android.app.PendingIntent pendingIntent = android.app.PendingIntent.getBroadcast(context, 0, intent, android.app.PendingIntent.FLAG_UPDATE_CURRENT | android.app.PendingIntent.FLAG_IMMUTABLE);
 
         java.util.Calendar calendar = java.util.Calendar.getInstance();
-        calendar.set(java.util.Calendar.HOUR_OF_DAY, 22); 
+        calendar.set(java.util.Calendar.HOUR_OF_DAY, 22); // রাত ১০ টা
         calendar.set(java.util.Calendar.MINUTE, 0);
         calendar.set(java.util.Calendar.SECOND, 0);
 
