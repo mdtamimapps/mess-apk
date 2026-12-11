@@ -2,10 +2,13 @@
     <uses-permission android:name="android.permission.INTERNET"/>
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE"/>
     
-    <!-- 🔥 নোটিফিকেশনের জন্য নতুন পারমিশন -->
+    <!-- 🔥 নোটিফিকেশনের জন্য পারমিশন -->
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS"/>
     <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM"/>
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED"/>
+    
+    <!-- 🔥 নতুন আপডেট ডাউনলোড এবং ইনস্টল করার পারমিশন -->
+    <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES"/>
 
     <application
         android:label="La Familia"
@@ -21,7 +24,7 @@
             </intent-filter>
         </activity>
 
-        <!-- 🔥 নোটিফিকেশন রিসিভার (নতুন যোগ করা হলো) -->
+        <!-- 🔥 নোটিফিকেশন রিসিভার -->
         <receiver android:name=".AlarmReceiver" android:exported="false"/>
         <receiver android:name=".BootReceiver" android:exported="false">
             <intent-filter>
