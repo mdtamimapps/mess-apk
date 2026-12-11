@@ -2,23 +2,27 @@ package com.tamim.messapp;
 
 import android.Manifest;
 import android.app.Activity;
-import android.app.AlarmManager;
+import android.app.AlertDialog;
 import android.app.NotificationChannel;
 import android.app.NotificationManager;
-import android.app.PendingIntent;
 import android.content.Context;
 import android.content.Intent;
 import android.content.pm.PackageManager;
+import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
 import android.webkit.WebChromeClient;
 import android.webkit.WebSettings;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
-import java.util.Calendar;
+import org.json.JSONObject;
+import java.io.BufferedReader;
+import java.io.InputStreamReader;
+import java.net.URL;
 
 public class MainActivity extends Activity {
     private WebView web;
+    private static final String VERSION_URL = "https://raw.githubusercontent.com/mdtamimapps/mess-apk/main/version.json";
 
     @Override protected void onCreate(Bundle b) {
         super.onCreate(b);
@@ -47,6 +51,48 @@ public class MainActivity extends Activity {
                 requestPermissions(new String[]{Manifest.permission.POST_NOTIFICATIONS}, 1);
             }
         }
+
+        checkAppUpdate(); // 🔥 অ্যাপ ওপেন হলেই আপডেট চেক করবে
+    }
+
+    // 🔥 আপডেট চেক করার ফাংশন
+    private void checkAppUpdate() {
+        new Thread(() -> {
+            try {
+                URL url = new URL(VERSION_URL);
+                BufferedReader in = new BufferedReader(new InputStreamReader(url.openStream()));
+                StringBuilder json = new StringBuilder();
+                String line;
+                while ((line = in.readLine()) != null) json.append(line);
+                in.close();
+
+                JSONObject obj = new JSONObject(json.toString());
+                String latestVersion = obj.getString("version");
+                String downloadUrl = obj.getString("url");
+
+                String currentVersion = getPackageManager().getPackageInfo(getPackageName(), 0).versionName;
+
+                if (!currentVersion.equals(latestVersion)) {
+                    runOnUiThread(() -> showUpdateDialog(latestVersion, downloadUrl));
+                }
+            } catch (Exception e) {
+                e.printStackTrace();
+            }
+        }).start();
+    }
+
+    // 🔥 পপ-আপ ডায়ালগ
+    private void showUpdateDialog(String newVersion, String downloadUrl) {
+        new AlertDialog.Builder(this)
+            .setTitle("নতুন আপডেট এসেছে!")
+            .setMessage("অ্যাপের নতুন ভার্সন (" + newVersion + ") পাওয়া গেছে। দয়া করে আপডেট করুন।")
+            .setPositiveButton("ডাউনলোড করুন", (dialog, which) -> {
+                Intent browserIntent = new Intent(Intent.ACTION_VIEW, Uri.parse(downloadUrl));
+                startActivity(browserIntent);
+            })
+            .setNegativeButton("পরে", null)
+            .setCancelable(false)
+            .show();
     }
 
     private void createNotificationChannel() {
@@ -58,30 +104,29 @@ public class MainActivity extends Activity {
         }
     }
 
-    // 🔥 এই ফাংশনটা রাত ১০ টায় অ্যালার্ম সেট করবে
     public static void scheduleAlarm(Context context) {
-        AlarmManager alarmManager = (AlarmManager) context.getSystemService(Context.ALARM_SERVICE);
+        android.app.AlarmManager alarmManager = (android.app.AlarmManager) context.getSystemService(Context.ALARM_SERVICE);
         Intent intent = new Intent(context, AlarmReceiver.class);
-        PendingIntent pendingIntent = PendingIntent.getBroadcast(context, 0, intent, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
+        android.app.PendingIntent pendingIntent = android.app.PendingIntent.getBroadcast(context, 0, intent, android.app.PendingIntent.FLAG_UPDATE_CURRENT | android.app.PendingIntent.FLAG_IMMUTABLE);
 
-        Calendar calendar = Calendar.getInstance();
-        calendar.set(Calendar.HOUR_OF_DAY, 22); // 22 মানে রাত ১০ টা
-        calendar.set(Calendar.MINUTE, 0);
-        calendar.set(Calendar.SECOND, 0);
+        java.util.Calendar calendar = java.util.Calendar.getInstance();
+        calendar.set(java.util.Calendar.HOUR_OF_DAY, 22); 
+        calendar.set(java.util.Calendar.MINUTE, 0);
+        calendar.set(java.util.Calendar.SECOND, 0);
 
         if (calendar.getTimeInMillis() <= System.currentTimeMillis()) {
-            calendar.add(Calendar.DAY_OF_YEAR, 1); // আজকের সময় পার হয়ে গেলে কালকের জন্য সেট হবে
+            calendar.add(java.util.Calendar.DAY_OF_YEAR, 1); 
         }
 
         if (alarmManager != null) {
             try {
                 if (Build.VERSION.SDK_INT >= 31 && !alarmManager.canScheduleExactAlarms()) {
-                    alarmManager.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, calendar.getTimeInMillis(), pendingIntent);
+                    alarmManager.setAndAllowWhileIdle(android.app.AlarmManager.RTC_WAKEUP, calendar.getTimeInMillis(), pendingIntent);
                 } else {
-                    alarmManager.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, calendar.getTimeInMillis(), pendingIntent);
+                    alarmManager.setExactAndAllowWhileIdle(android.app.AlarmManager.RTC_WAKEUP, calendar.getTimeInMillis(), pendingIntent);
                 }
             } catch (SecurityException e) {
-                alarmManager.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, calendar.getTimeInMillis(), pendingIntent);
+                alarmManager.setAndAllowWhileIdle(android.app.AlarmManager.RTC_WAKEUP, calendar.getTimeInMillis(), pendingIntent);
             }
         }
     }
