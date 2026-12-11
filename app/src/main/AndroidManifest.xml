@@ -4,7 +4,7 @@
 
     <application
         android:label="La Familia"
-        android:icon="android:icon="@drawable/logo"
+        android:icon="@drawable/logo"
         android:usesCleartextTraffic="true"
         android:theme="@android:style/Theme.Material.NoActionBar">
 
